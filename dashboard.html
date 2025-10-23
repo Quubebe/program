@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Информационная панель</title>
+  <style>
+    /* ---------- Base / reset ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; color: #0f172a; background: #f8fafc; }
+
+    :root {
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --radius: 12px;
+      --gap: 16px;
+      --sidebar-w: 260px;
+    }
+
+    /* ---------- Page grid: header / content / footer ---------- */
+    .page {
+      min-height: 100vh;
+      min-height: 100dvh; /* modern mobile viewport */
+      display: grid;
+      grid-template-rows: auto 1fr auto; /* header | main area | footer */
+      background: #f8fafc;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 700; color: #0f172a;
+    }
+
+    /* Middle section: sidebar + main. Important: min-height:0 allows children to shrink. */
+    .content {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      gap: var(--gap);
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--gap);
+      min-height: 0; /* critical for vertical shrinking of children */
+      width: calc(100% - 2*var(--gap));
+    }
+
+    aside.sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      overflow: auto;
+    }
+    .sidebar h2 { font-size: 14px; color: var(--text-muted); margin: 0 0 8px; font-weight: 600; }
+    .nav {
+      list-style: none; padding: 0; margin: 0; display: grid; gap: 6px;
+    }
+    .nav a {
+      display: block; padding: 10px 12px; border-radius: 10px; color: #0f172a; text-decoration: none; border: 1px solid transparent;
+    }
+    .nav a:hover { background: var(--surface-2); border-color: var(--border); }
+    .nav a.is-active { background: #e8f0ff; border-color: #c7ddff; color: var(--primary); font-weight: 600; }
+
+    main.main {
+      display: grid;
+      grid-template-rows: auto 1fr; /* title | dashboard grid */
+      gap: var(--gap);
+      min-height: 0; /* critical: lets dashboard-grid shrink */
+    }
+
+    h1.title {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.2px;
+    }
+
+    /* ---------- Dashboard grid ---------- */
+    .dashboard-grid {
+      height: 100%;       /* fill the available area in main */
+      min-height: 0;      /* allow grid itself to shrink within main */
+      display: grid;
+      gap: var(--gap);
+      /* Mobile-first (2 cols). Rows use minmax(0,1fr) so items compress vertically when space is tight */
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr); /* ensure any auto rows also compress */
+      grid-template-areas:
+        "hero hero"
+        "card2 card2"
+        "card3 card3"
+        "card4 card4"
+        "card5 card5"
+        "card6 card6";
+      /* Prevent inner overflow from forcing growth */
+      align-content: stretch;
+      justify-content: stretch;
+    }
+
+    /* Cards share structure: header + chart body; must be able to shrink */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto 1fr; /* header | body */
+      min-height: 0; /* allow vertical compression */
+      overflow: hidden; /* avoid pushing the grid taller */
+    }
+    .card h3 { margin: 0 0 8px; font-size: 14px; color: var(--text-muted); font-weight: 600; }
+    .card .chart-body {
+      min-height: 0; /* critical so the body can shrink */
+      border-radius: 10px;
+      background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+      border: 1px dashed #bfdbfe;
+      /* Simulate a chart area that scales to available height */
+      height: 100%;
+    }
+
+    /* Area assignments */
+    .hero  { grid-area: hero; }
+    .card-2 { grid-area: card2; }
+    .card-3 { grid-area: card3; }
+    .card-4 { grid-area: card4; }
+    .card-5 { grid-area: card5; }
+    .card-6 { grid-area: card6; }
+
+    /* ---------- Tablet (>=768px): 4 columns, 4 rows ---------- */
+    @media (min-width: 768px) {
+      .content { grid-template-columns: 220px 1fr; }
+
+      .dashboard-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        grid-template-areas:
+          "hero  hero  hero  hero"
+          "card2 card2 card3 card3"
+          "card4 card4 card5 card5"
+          "card6 card6 card6 card6";
+      }
+    }
+
+    /* ---------- Desktop (>=1200px): 6 columns, 3 rows -> 1 / 3 / 2 layout ---------- */
+    @media (min-width: 1200px) {
+      .content { grid-template-columns: var(--sidebar-w) 1fr; }
+
+      .dashboard-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        grid-template-areas:
+          "hero  hero  hero  hero  hero  hero"
+          "card2 card2 card3 card3 card4 card4"
+          "card5 card5 card5 card6 card6 card6";
+      }
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      padding: 10px 20px; max-width: 1200px; margin: 0 auto; font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+  </style>
+</head>
+<body class="page">
+  <header role="banner">
+    <div class="header-inner">
+      <div class="brand">Панель управления</div>
+      <nav aria-label="Быстрые действия">
+        <a class="nav-link" href="#">Помощь</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="content" role="presentation">
+    <aside class="sidebar" aria-label="Боковая панель навигации">
+      <h2>Навигация</h2>
+      <ul class="nav">
+        <li><a class="is-active" href="#">Обзор</a></li>
+        <li><a href="#">Отчёты</a></li>
+        <li><a href="#">Команды</a></li>
+        <li><a href="#">Задачи</a></li>
+        <li><a href="#">Настройки</a></li>
+      </ul>
+    </aside>
+
+    <main class="main" role="main">
+      <h1 class="title">Информационная панель</h1>
+
+      <!--
+        The dashboard grid below:
+        - Fills available height (no extra scroll from it)
+        - Uses minmax(0, 1fr) rows so all rows shrink proportionally when viewport is short
+        - Responsive: 2 cols on phones, 4 cols on tablets, 6 cols on desktops (1/3/2)
+      -->
+      <section class="dashboard-grid" aria-label="Панель графиков">
+        <article class="card hero" aria-label="Ключевой график">
+          <h3>Основной график</h3>
+          <div class="chart-body"></div>
+        </article>
+
+        <article class="card card-2" aria-label="График 2">
+          <h3>График 2</h3>
+          <div class="chart-body"></div>
+        </article>
+        <article class="card card-3" aria-label="График 3">
+          <h3>График 3</h3>
+          <div class="chart-body"></div>
+        </article>
+        <article class="card card-4" aria-label="График 4">
+          <h3>График 4</h3>
+          <div class="chart-body"></div>
+        </article>
+
+        <article class="card card-5" aria-label="График 5">
+          <h3>График 5</h3>
+          <div class="chart-body"></div>
+        </article>
+        <article class="card card-6" aria-label="График 6">
+          <h3>График 6</h3>
+          <div class="chart-body"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <footer role="contentinfo">
+    <div class="footer-inner">
+      <span>© 2025 DashCorp</span>
+      <span>Футер всегда внизу экрана</span>
+    </div>
+  </footer>
+</body>
+</html>
