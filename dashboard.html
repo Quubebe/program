@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Информационная панель</title>
+  <style>
+    :root {
+      --gap: 16px;
+      --radius: 12px;
+      --sidebar-w: 260px;
+      --header-h: 64px;
+      --footer-h: 56px;
+
+      --bg: #f8fafc;           /* slate-50 */
+      --muted: #e2e8f0;        /* slate-200 */
+      --border: #cbd5e1;       /* slate-300 */
+      --text: #0f172a;         /* slate-900 */
+      --text-weak: #475569;    /* slate-600 */
+      --surface: #ffffff;
+      --brand: #2563eb;        /* blue-600 */
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans,
+                   "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* Page layout: header, content, footer fill the viewport */
+    .page {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto; /* let middle row shrink/grow */
+      min-height: 100svh;   /* modern mobile safe viewport */
+      min-height: 100dvh;   /* dynamic viewport on mobile */
+      height: 100vh;        /* fallback */
+    }
+
+    header {
+      height: var(--header-h);
+      display: grid;
+      align-items: center;
+      grid-template-columns: 1fr auto;
+      gap: var(--gap);
+      padding: 0 var(--gap);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; /* remains at top when content scrolls (if any) */
+      top: 0;
+      z-index: 10;
+    }
+    header .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    header nav a {
+      color: var(--text-weak);
+      text-decoration: none;
+      margin-left: 12px;
+    }
+
+    footer {
+      height: var(--footer-h);
+      display: grid;
+      align-items: center;
+      padding: 0 var(--gap);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      color: var(--text-weak);
+    }
+
+    /* Inner content layout: sidebar + main area */
+    .content {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: var(--gap);
+      padding: var(--gap);
+      min-width: 0;  /* allow child to shrink horizontally */
+      min-height: 0; /* allow child to shrink vertically */
+    }
+
+    aside {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      min-width: 0;  /* prevent overflow */
+      min-height: 0; /* prevent overflow */
+    }
+    aside h2 {
+      margin: 4px 0 8px;
+      font-size: 14px;
+      color: var(--text-weak);
+      font-weight: 600;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .nav a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav a:hover {
+      background: #eff6ff; /* blue-50 */
+      color: var(--brand);
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr); /* title + dashboard grid */
+      gap: var(--gap);
+      min-width: 0;  /* allow grid to shrink */
+      min-height: 0; /* allow grid to shrink */
+    }
+    main h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    /* Dashboard grid: rows shrink to fit available height */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;               /* mobile-first */
+      grid-auto-rows: 1fr;                      /* each implicit row gets equal share of available height */
+      gap: var(--gap);
+      min-width: 0;
+      min-height: 0;                            /* critical for shrinking within viewport */
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;  /* let inner content compress */
+      overflow: hidden; /* clamp visuals if needed */
+    }
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--text-weak);
+      font-weight: 600;
+    }
+    .chart {
+      flex: 1 1 auto;
+      min-height: 0; /* allow the chart area to shrink with the grid row */
+      border-radius: 8px;
+      border: 2px dashed var(--border);
+      background: repeating-linear-gradient(
+        90deg,
+        #eef2ff 0,
+        #eef2ff 12px,
+        transparent 12px,
+        transparent 24px
+      );
+    }
+
+    /* Responsive grid placements */
+    /* >= 768px: 6-column grid */
+    @media (min-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .c1 { grid-column: 1 / -1; }
+      .c2, .c3, .c4 { grid-column: span 2; } /* three per row */
+      .c5, .c6 { grid-column: span 3; }      /* two per row */
+    }
+
+    /* >= 1024px: 12-column grid with 1-3-2 layout */
+    @media (min-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .c1 { grid-column: 1 / -1; }
+      .c2, .c3, .c4 { grid-column: span 4; } /* three per row */
+      .c5, .c6 { grid-column: span 6; }      /* two per row */
+    }
+
+    /* Narrow screens: stack sidebar below header */
+    @media (max-width: 720px) {
+      .content {
+        grid-template-columns: 1fr; /* sidebar on top, then main */
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">ИнфоЦентр</div>
+      <nav>
+        <a href="#">Главная</a>
+        <a href="#">Отчёты</a>
+        <a href="#">Настройки</a>
+      </nav>
+    </header>
+
+    <div class="content">
+      <aside>
+        <h2>Навигация</h2>
+        <ul class="nav">
+          <li><a href="#">Панель</a></li>
+          <li><a href="#">Пользователи</a></li>
+          <li><a href="#">События</a></li>
+          <li><a href="#">Команды</a></li>
+          <li><a href="#">Должности</a></li>
+        </ul>
+      </aside>
+
+      <main>
+        <h1>Информационная панель</h1>
+        <section class="dashboard-grid">
+          <article class="card c1">
+            <h3>График 1</h3>
+            <div class="chart" aria-label="График 1"></div>
+          </article>
+
+          <article class="card c2">
+            <h3>График 2</h3>
+            <div class="chart" aria-label="График 2"></div>
+          </article>
+          <article class="card c3">
+            <h3>График 3</h3>
+            <div class="chart" aria-label="График 3"></div>
+          </article>
+          <article class="card c4">
+            <h3>График 4</h3>
+            <div class="chart" aria-label="График 4"></div>
+          </article>
+
+          <article class="card c5">
+            <h3>График 5</h3>
+            <div class="chart" aria-label="График 5"></div>
+          </article>
+          <article class="card c6">
+            <h3>График 6</h3>
+            <div class="chart" aria-label="График 6"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      © 2025 ИнфоЦентр. Все права защищены.
+    </footer>
+  </div>
+</body>
+</html>
